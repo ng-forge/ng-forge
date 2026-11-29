@@ -2,15 +2,15 @@ import { ConditionalExpression } from '../../models/expressions/conditional-expr
 
 /**
  * Logic configuration for container fields (page, group, row, array).
- * Containers only support the 'hidden' logic type since they are layout containers,
- * not form controls (they can't be readonly, disabled, or required).
+ * `hidden` hides the container. `disabled` and `readonly` apply to every field inside it,
+ * and to the add/remove buttons of an array.
  */
 export interface ContainerLogicConfig {
-  /** Only 'hidden' is supported for container fields */
-  type: 'hidden';
+  /** The container state this rule controls */
+  type: 'hidden' | 'disabled' | 'readonly';
 
   /**
-   * Condition that determines when this container is hidden.
+   * Condition that determines when the state applies.
    * Can be a boolean or a conditional expression evaluated against form values.
    */
   condition: ConditionalExpression | boolean;

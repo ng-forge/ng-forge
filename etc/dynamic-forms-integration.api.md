@@ -133,6 +133,7 @@ export interface ArrayButtonContext {
     formValue: Record<string, unknown>;
     indexSignal: Signal<number>;
     isInsideArray: boolean;
+    locked: Signal<boolean>;
     targetArrayKey: string | undefined;
 }
 
@@ -151,6 +152,7 @@ export interface ArrayContext {
     field: FieldDef<unknown>;
     formValue: unknown;
     index: Signal<number>;
+    locked?: Signal<boolean>;
 }
 
 // @public

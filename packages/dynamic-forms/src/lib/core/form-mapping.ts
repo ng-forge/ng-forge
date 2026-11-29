@@ -13,7 +13,7 @@ import {
   required,
   schema,
 } from '@angular/forms/signals';
-import type { FieldContext, SchemaPath, SchemaPathTree } from '@angular/forms/signals';
+import type { FieldContext, LogicFn, SchemaPath, SchemaPathTree } from '@angular/forms/signals';
 import { FieldDef } from '@ng-forge/dynamic-forms/internal';
 import { FieldWithValidation } from '@ng-forge/dynamic-forms/internal';
 import { ContainerValidation } from '@ng-forge/dynamic-forms/internal';
@@ -32,6 +32,7 @@ import {
   combineAncestorHiddenLogics,
   FieldTreeMappingContext,
   resolveDescendantContext,
+  InheritedFlag,
   resolveFieldOwnContext,
 } from './field-tree-mapping-context';
 
@@ -183,6 +184,7 @@ export function mapFieldToForm(
   // through the cascade as a belt-and-suspenders fallback.
   if (isGroupField(fieldDef)) {
     const descendantContext = resolveDescendantContext(fieldDef, ownContext);
+    applyInheritedState(fieldPath as SchemaPath<unknown>, descendantContext);
     applyContainerValidators(fieldDef, fieldPath, descendantContext);
     mapContainerChildren(fieldDef.fields, fieldPath, descendantContext);
     return;
@@ -191,6 +193,8 @@ export function mapFieldToForm(
   // Array fields - use applyEach for item schema.
   if (isArrayField(fieldDef)) {
     const descendantContext = resolveDescendantContext(fieldDef, ownContext);
+    // The array's own node carries the state too, so its add/remove buttons can read it.
+    applyInheritedState(fieldPath as SchemaPath<unknown>, descendantContext);
     mapArrayFieldToForm(fieldDef, fieldPath, descendantContext);
     return;
   }
@@ -254,6 +258,7 @@ function mapLeafField(fieldDef: FieldDef<unknown>, fieldPath: AnySchemaPath, con
   // These must run regardless of hidden state — particularly the `hidden` logic itself,
   // which establishes the very signal `applyWhen` reads below.
   applyFieldState(fieldDef, path);
+  applyInheritedState(path, context);
 
   if (validationField.logic) {
     for (const config of validationField.logic) {
@@ -384,6 +389,24 @@ function applyFieldState(fieldDef: FieldDef<unknown>, path: SchemaPath<unknown>)
   if (fieldDef.hidden) {
     hidden(path, () => true);
   }
+}
+
+/**
+ * Applies `disabled`/`readonly` inherited from ancestor containers. There is no opt-out:
+ * Signal Forms already disables the children of a disabled group or array.
+ */
+function applyInheritedState(path: SchemaPath<unknown>, context: FieldTreeMappingContext): void {
+  applyInheritedFlag(context.ancestorDisabled, (fn) => (fn ? disabled(path, fn) : disabled(path)));
+  applyInheritedFlag(context.ancestorReadonly, (fn) => (fn ? readonly(path, fn) : readonly(path)));
+}
+
+function applyInheritedFlag(inherited: InheritedFlag | undefined, apply: (fn?: LogicFn<unknown, boolean>) => void): void {
+  if (!inherited) return;
+  if (inherited.always) {
+    apply();
+    return;
+  }
+  for (const fn of inherited.logics) apply(fn);
 }
 
 /** Maps an array field to the form schema using applyEach. */

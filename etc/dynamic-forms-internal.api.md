@@ -175,6 +175,7 @@ export interface ArrayContext {
     field: FieldDef<unknown>;
     formValue: unknown;
     index: Signal<number>;
+    locked?: Signal<boolean>;
 }
 
 // @public
@@ -443,7 +444,7 @@ export type ContainerFieldTypes = DynamicFormFieldRegistry['containers'][keyof D
 // @public
 export interface ContainerLogicConfig {
     condition: ConditionalExpression | boolean;
-    type: 'hidden';
+    type: 'disabled' | 'hidden' | 'readonly';
 }
 
 // @public
@@ -1433,6 +1434,9 @@ export function isEqual(a: unknown, b: unknown): boolean;
 
 // @public
 export function isFieldBoundContext<TValue>(ctx: AddonActionContext<TValue>): ctx is FieldBoundAddonActionContext<TValue>;
+
+// @internal
+export function isFieldTreeLocked(node: unknown): boolean;
 
 // @public
 export function isFormStateCondition(condition: DerivationLogicConfig['condition'] | StateLogicConfig['condition']): condition is FormStateCondition;

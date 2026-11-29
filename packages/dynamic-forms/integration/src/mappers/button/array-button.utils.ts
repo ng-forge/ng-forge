@@ -1,6 +1,6 @@
 import { computed, inject, Signal } from '@angular/core';
 import { DynamicFormLogger } from '@ng-forge/dynamic-forms';
-import { ARRAY_CONTEXT, ArrayAllowedChildren } from '@ng-forge/dynamic-forms/internal';
+import { ARRAY_CONTEXT, ArrayAllowedChildren, FIELD_SIGNAL_CONTEXT, isFieldTreeLocked } from '@ng-forge/dynamic-forms/internal';
 
 /**
  * Context for array button mapping, containing resolved array information.
@@ -21,6 +21,8 @@ export interface ArrayButtonContext {
   formValue: Record<string, unknown>;
   /** Whether this button is inside an array context */
   isInsideArray: boolean;
+  /** `true` while the target array is disabled or readonly */
+  locked: Signal<boolean>;
 }
 
 /** Event context passed to button components for array operations. */
@@ -50,6 +52,7 @@ export interface ArrayButtonEventContext {
  */
 export function resolveArrayButtonContext(fieldKey: string, buttonType: string, explicitArrayKey?: string): ArrayButtonContext {
   const arrayContext = inject(ARRAY_CONTEXT, { optional: true });
+  const scope = inject(FIELD_SIGNAL_CONTEXT, { optional: true });
   const logger = inject(DynamicFormLogger);
 
   // Priority: explicit arrayKey from fieldDef > arrayKey from context
@@ -77,7 +80,17 @@ export function resolveArrayButtonContext(fieldKey: string, buttonType: string, 
       return (arrayContext?.formValue ?? {}) as Record<string, unknown>;
     },
     isInsideArray: arrayContext !== null,
+    // Inside the array, its context knows the state. A button beside the array finds it by key.
+    locked: computed(() => {
+      if (arrayContext?.locked && arrayContext.arrayKey === targetArrayKey) return arrayContext.locked();
+      return !!targetArrayKey && isFieldTreeLocked((scope?.form as Record<string, unknown> | undefined)?.[targetArrayKey]);
+    }),
   };
+}
+
+/** Disables an array button while its array is disabled or readonly. */
+export function withArrayLock<T extends { disabled?: boolean }>(logic: T, ctx: ArrayButtonContext): T {
+  return ctx.locked() ? { ...logic, disabled: true } : logic;
 }
 
 /**

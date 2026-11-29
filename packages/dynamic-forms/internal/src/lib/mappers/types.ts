@@ -32,6 +32,8 @@ export interface ArrayContext {
   formValue: unknown;
   /** The array field definition. */
   field: FieldDef<unknown>;
+  /** `true` while the array is disabled or readonly. Its add/remove buttons follow it. */
+  locked?: Signal<boolean>;
 }
 
 /** Group context for fields rendered inside `group` containers. */
