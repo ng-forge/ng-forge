@@ -39,7 +39,7 @@ export function createRowFieldSchema<T extends ZodTypeAny>(childFieldSchema: T) 
     fields: z.array(childFieldSchema),
 
     /**
-     * Container logic (only 'hidden' is allowed).
+     * Container logic (hidden, disabled, readonly).
      */
     logic: z.array(ContainerLogicConfigSchema).optional(),
   });

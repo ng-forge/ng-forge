@@ -13,6 +13,9 @@ import type { UiIntegration } from '../json-schema/form-config-json-schema';
 /**
  * Map of UI integration to form config schema.
  */
+/** Logic types a container accepts: hidden for itself, disabled/readonly for the fields inside it. */
+const CONTAINER_LOGIC_TYPES: readonly string[] = ['hidden', 'disabled', 'readonly'];
+
 const formConfigSchemas: Record<UiIntegration, z.ZodType> = {
   material: MatFormConfigSchema,
   bootstrap: BsFormConfigSchema,
@@ -144,7 +147,7 @@ const PROPERTY_GUIDANCE: Record<string, string> = {
   title: 'Page fields do NOT have a title property',
   expressions: 'Use "derivation" or "logic" instead of "expressions"',
   logic:
-    'Container fields (page, group, row, array) only support the "hidden" logic type. For other logic types (disabled, required, readonly, derivation), apply them to child fields instead',
+    'Container fields (page, group, row, array) support the "hidden", "disabled" and "readonly" logic types. For other logic types (required, derivation), apply them to child fields instead',
 };
 
 /**
@@ -257,16 +260,16 @@ function formatZodError(error: ZodError, uiIntegration: UiIntegration, config?: 
               mistakes.push('"fields" and "template" are mutually exclusive on arrays. Use one or the other.');
             }
 
-            // Check for non-hidden logic types on containers
+            // Check for unsupported logic types on containers
             if (['row', 'group', 'array'].includes(fieldType) && 'logic' in field) {
               const logicArr = field['logic'];
               if (Array.isArray(logicArr)) {
-                const nonHidden = (logicArr as Array<Record<string, unknown>>).filter(
-                  (l) => l && typeof l === 'object' && l['type'] !== 'hidden',
+                const unsupported = (logicArr as Array<Record<string, unknown>>).filter(
+                  (l) => l && typeof l === 'object' && !CONTAINER_LOGIC_TYPES.includes(l['type'] as string),
                 );
-                if (nonHidden.length > 0) {
+                if (unsupported.length > 0) {
                   mistakes.push(
-                    `"${fieldType}" containers only support 'hidden' logic type - for other logic types, apply to child fields instead`,
+                    `"${fieldType}" containers support only 'hidden', 'disabled' and 'readonly' logic - for other logic types, apply to child fields instead`,
                   );
                 }
               }
@@ -604,16 +607,16 @@ function preValidateConfig(config: unknown): FormattedValidationError[] {
         }
       }
 
-      // Check for non-hidden logic types on containers
+      // Check for unsupported logic types on containers
       if ('logic' in f && Array.isArray(f['logic'])) {
-        const nonHiddenLogic = (f['logic'] as Array<Record<string, unknown>>).filter(
-          (l) => l && typeof l === 'object' && l['type'] !== 'hidden',
+        const unsupportedLogic = (f['logic'] as Array<Record<string, unknown>>).filter(
+          (l) => l && typeof l === 'object' && !CONTAINER_LOGIC_TYPES.includes(l['type'] as string),
         );
-        if (nonHiddenLogic.length > 0) {
-          const invalidTypes = nonHiddenLogic.map((l) => `"${l['type']}"`).join(', ');
+        if (unsupportedLogic.length > 0) {
+          const invalidTypes = unsupportedLogic.map((l) => `"${l['type']}"`).join(', ');
           errors.push({
             path: `${path}.logic`,
-            message: `"${fieldType}" containers only support 'hidden' logic type. Found unsupported logic types: ${invalidTypes}. For other logic types (disabled, required, readonly, derivation), apply them to child fields instead.`,
+            message: `"${fieldType}" containers support only 'hidden', 'disabled' and 'readonly' logic. Found unsupported logic types: ${invalidTypes}. For other logic types (required, derivation), apply them to child fields instead.`,
           });
         }
       }

@@ -475,7 +475,7 @@ describe('Validate Tool', () => {
       expect(content.valid).toBe(true);
     });
 
-    it('reports error for non-hidden logic on group container', async () => {
+    it('reports error for required logic on group container', async () => {
       const result = await registeredTool.handler({
         uiIntegration: 'material',
         config: {
@@ -484,7 +484,7 @@ describe('Validate Tool', () => {
               key: 'address',
               type: 'group',
               fields: [{ key: 'street', type: 'input', label: 'Street' }],
-              logic: [{ type: 'disabled', condition: true }],
+              logic: [{ type: 'required', condition: true }],
             },
           ],
         },
@@ -502,7 +502,33 @@ describe('Validate Tool', () => {
       expect(content.errors.length).toBeGreaterThan(0);
     });
 
-    it('allows logic on page container (hidden only)', async () => {
+    it('accepts disabled and readonly logic on containers', async () => {
+      const result = await registeredTool.handler({
+        uiIntegration: 'material',
+        config: {
+          fields: [
+            {
+              key: 'address',
+              type: 'group',
+              fields: [{ key: 'street', type: 'input', label: 'Street' }],
+              logic: [{ type: 'disabled', condition: true }],
+            },
+            { key: 'r', type: 'row', readonly: true, fields: [{ key: 'city', type: 'input', label: 'City' }] },
+          ],
+        },
+      });
+      const jsonText = (result as { content: [{ text: string }, { text: string }] }).content[1].text;
+      const content = JSON.parse(
+        jsonText
+          .trim()
+          .replace(/^```json\n/, '')
+          .replace(/\n```$/, ''),
+      );
+
+      expect(content.valid).toBe(true);
+    });
+
+    it('allows hidden logic on page container', async () => {
       const result = await registeredTool.handler({
         uiIntegration: 'material',
         config: {
@@ -929,7 +955,7 @@ describe('Validate Tool', () => {
       expect(markdownReport).toContain('label');
     });
 
-    it('provides fix suggestion for non-hidden logic on container field', async () => {
+    it('provides fix suggestion for required logic on container field', async () => {
       const result = await registeredTool.handler({
         uiIntegration: 'material',
         config: {
@@ -938,7 +964,7 @@ describe('Validate Tool', () => {
               key: 'group1',
               type: 'group',
               fields: [{ key: 'name', type: 'input', label: 'Name' }],
-              logic: [{ type: 'disabled', condition: true }],
+              logic: [{ type: 'required', condition: true }],
             },
           ],
         },

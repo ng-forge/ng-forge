@@ -18,7 +18,7 @@ The validator emits these fixes directly. They are listed here so a config can b
 | `hideWhen` | Use `logic: [{ type: 'hidden', condition: {...} }]` - no `hideWhen` shorthand exists. |
 | `httpCondition` | HTTP conditions use `type: "http"` with `http: { url, method?, queryParams? }` and optional `responseExpression` to extract boolean from response. Set `pendingValue` for in-flight behavior. |
 | `label` | Remove `label` from this container field (page/group/row/array). Use a `text` field inside for headings. |
-| `logic` | Containers (group, row, array) only support 'hidden' logic type (same as pages). For other logic types (disabled, required, readonly, derivation), apply them to child fields instead. |
+| `logic` | Containers (page, group, row, array) support only 'hidden', 'disabled' and 'readonly' logic. For other logic types (required, derivation), apply them to child fields instead. |
 | `maxValue` | Use `maxValue` at field level for sliders, not `max` in props. |
 | `minValue` | Use `minValue` at field level for sliders, not `min` in props. |
 | `options` | Move `options` from `props: { options: [...] }` to field level: `{ key, type, options: [...] }` |

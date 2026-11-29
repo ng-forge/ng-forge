@@ -297,7 +297,7 @@ Included in form value but not rendered.
     brief: `\`\`\`typescript
 { key: 'address', type: 'group', fields: [{ key: 'city', type: 'input', label: 'City' }] }
 \`\`\`
-⚠️ **NO label** - supports only \`hidden\` logic - creates nested object { address: { city: '...' } }`,
+⚠️ **NO label** - supports \`hidden\`, \`disabled\` and \`readonly\` logic - creates nested object { address: { city: '...' } }`,
 
     full: `# Group Container (Nested Object)
 
@@ -305,7 +305,7 @@ Included in form value but not rendered.
 {
   key: 'address',
   type: 'group',
-  // ⚠️ NO LABEL! Supports only 'hidden' logic type.
+  // ⚠️ NO LABEL! Supports 'hidden', 'disabled' and 'readonly' logic.
   logic: [{ type: 'hidden', condition: { type: 'fieldValue', fieldPath: 'showAddress', operator: 'equals', value: false } }],
   fields: [
     { key: 'street', type: 'input', label: 'Street' },
@@ -317,7 +317,7 @@ Included in form value but not rendered.
 
 **⚠️ Common mistakes:**
 - Adding \`label\` to group (not allowed)
-- Using non-hidden logic types on group (only \`hidden\` is supported, apply other logic types to child fields instead)
+- Using \`required\` or derivation logic on group (containers support \`hidden\`, \`disabled\` and \`readonly\`; apply other logic types to child fields instead)
 
 **Can contain:** rows, arrays, leaf fields (NOT pages, NOT nested groups)`,
   },
@@ -326,7 +326,7 @@ Included in form value but not rendered.
     brief: `\`\`\`typescript
 { key: 'nameRow', type: 'row', fields: [{ key: 'first', type: 'input', label: 'First', col: 6 }, { key: 'last', type: 'input', label: 'Last', col: 6 }] }
 \`\`\`
-⚠️ **NO label, NO hidden fields inside** - supports only \`hidden\` logic type`,
+⚠️ **NO label, NO hidden fields inside** - supports \`hidden\`, \`disabled\` and \`readonly\` logic`,
 
     full: `# Row Container (Horizontal Layout)
 
@@ -334,7 +334,7 @@ Included in form value but not rendered.
 {
   key: 'nameRow',
   type: 'row',
-  // ⚠️ NO LABEL! Supports only 'hidden' logic type.
+  // ⚠️ NO LABEL! Supports 'hidden', 'disabled' and 'readonly' logic.
   logic: [{ type: 'hidden', condition: { type: 'fieldValue', fieldPath: 'showNameRow', operator: 'equals', value: false } }],
   fields: [
     { key: 'firstName', type: 'input', label: 'First', col: 6 },
@@ -343,7 +343,7 @@ Included in form value but not rendered.
 }
 \`\`\`
 
-Use \`col\` (1-12) on child fields for grid width. Row is purely for layout. Supports only \`hidden\` logic type for conditional visibility.
+Use \`col\` (1-12) on child fields for grid width. Row is purely for layout. Supports \`hidden\` logic for conditional visibility, and \`disabled\`/\`readonly\` for every field inside it.
 
 **Allowed children:** groups, arrays, containers, nested rows, hidden fields, value fields (input, select, checkbox, etc.)
 **NOT allowed:** \`page\` containers`,
@@ -353,7 +353,7 @@ Use \`col\` (1-12) on child fields for grid width. Row is purely for layout. Sup
     brief: `**Two APIs available:**
 **Simplified (recommended):** \`{ key: 'tags', type: 'array', template: { key: 'value', type: 'input', label: 'Tag' }, value: ['a', 'b'] }\`
 **Full:** \`{ key: 'contacts', type: 'array', fields: [[{ key: 'name', type: 'input', value: 'Alice' }]] }\`
-⚠️ **NO label** - supports only \`hidden\` logic type. See topic \`simplified-array\` for the simplified API.`,
+⚠️ **NO label** - supports \`hidden\`, \`disabled\` and \`readonly\` logic; add/remove buttons follow a disabled or readonly array. See topic \`simplified-array\` for the simplified API.`,
 
     full: `# Array Container (Dynamic List)
 
@@ -403,7 +403,7 @@ Use \`fields\` for explicit item definitions with full control.
 {
   key: 'contacts',
   type: 'array',
-  // ⚠️ NO LABEL! Supports only 'hidden' logic type.
+  // ⚠️ NO LABEL! Supports 'hidden', 'disabled' and 'readonly' logic.
   logic: [{ type: 'hidden', condition: { type: 'fieldValue', fieldPath: 'hasContacts', operator: 'equals', value: false } }],
   fields: [
     [
@@ -1696,7 +1696,7 @@ A resolver may return static text, an \`Observable\`, or a \`Signal\`, and those
 
   // ========== PATTERNS & RULES ==========
   'logic-matrix': {
-    brief: `**Containers:** group/row/array support only \`hidden\` logic (same as pages). For other logic types, apply to children.
+    brief: `**Containers:** page/group/row/array support \`hidden\`, \`disabled\` and \`readonly\` logic. \`disabled\`/\`readonly\` apply to every field inside. For other logic types, apply to children.
 **Page:** hidden only | **Value fields:** all logic types incl. derivation + targetProperty | **Buttons:** hidden, disabled`,
 
     full: `# Logic Support Matrix
@@ -1722,7 +1722,7 @@ A resolver may return static text, an \`Observable\`, or a \`Signal\`, and those
 | next/previous  |   Y    |    Y     |    N     |    N     |     N      |         N          |
 
 **Key takeaways:**
-- Containers (group, row, array) support only \`hidden\` logic type (same as pages) for conditional visibility. For other logic types, apply to child fields instead.
+- Containers (page, group, row, array) support \`hidden\` logic for conditional visibility, and \`disabled\`/\`readonly\` (static or logic) for every field inside them, including an array's add/remove buttons. For other logic types, apply to child fields instead.
 - Page only supports \`hidden\` logic (for conditional pages)
 - Hidden fields have NO logic support at all
 - Value fields (input, select, etc.) support ALL logic types including \`derivation\` with \`targetProperty\`
@@ -2052,17 +2052,17 @@ const formConfig = {
 { key: 'userId', type: 'hidden', value: '123' }  // ✅
 \`\`\`
 
-## 3. Containers only support 'hidden' logic
+## 3. Containers support hidden, disabled and readonly logic only
 \`\`\`typescript
-// WRONG - non-hidden logic on group/row/array
-{ type: 'group', logic: [{ type: 'disabled', condition: {...} }] }  // ❌
+// WRONG - required or derivation logic on group/row/array
+{ type: 'group', logic: [{ type: 'required', condition: true }] }  // ❌
 
-// CORRECT - containers support 'hidden' logic for conditional visibility
+// CORRECT - hidden for the container, disabled/readonly for every field inside it
 {
   type: 'group',
-  logic: [{ type: 'hidden', condition: { type: 'fieldValue', fieldPath: 'showGroup', operator: 'equals', value: false } }],  // ✅
+  logic: [{ type: 'disabled', condition: { type: 'fieldValue', fieldPath: 'locked', operator: 'equals', value: true } }],  // ✅
   fields: [
-    { key: 'city', type: 'input', label: 'City', logic: [...] }  // ✅ Other logic types on children
+    { key: 'city', type: 'input', label: 'City', required: true }  // ✅ required goes on children
   ]
 }
 \`\`\`
