@@ -1258,6 +1258,29 @@ test.describe('Array Fields E2E Tests', () => {
         await checkbox.click();
         await expect(arrayField).toBeHidden({ timeout: 5000 });
       });
+
+      test('should disable items and add/remove buttons while the array is disabled', async ({ page, helpers }) => {
+        const scenario = helpers.getScenario('simplified-array-disabled');
+        await page.goto('/#/test/array-fields/simplified-array-disabled');
+        await page.waitForLoadState('networkidle');
+        await expect(scenario).toBeVisible({ timeout: 10000 });
+
+        const input = scenario.locator('#extras input').first();
+        const addButton = scenario.locator('#extras__add button');
+        const removeButton = scenario.locator('#extras button:has-text("Remove")').first();
+        await expect(input).toBeEnabled({ timeout: 10000 });
+        await expect(addButton).toBeEnabled();
+        await expect(removeButton).toBeEnabled();
+
+        await scenario.locator('mat-checkbox').click();
+        await expect(input).toBeDisabled({ timeout: 5000 });
+        await expect(addButton).toBeDisabled();
+        await expect(removeButton).toBeDisabled();
+
+        await scenario.locator('mat-checkbox').click();
+        await expect(input).toBeEnabled({ timeout: 5000 });
+        await expect(addButton).toBeEnabled();
+      });
     });
   });
 

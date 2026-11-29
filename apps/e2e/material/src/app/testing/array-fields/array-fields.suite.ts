@@ -30,6 +30,7 @@ import { simplifiedArrayEmptyScenario } from './scenarios/simplified-array-empty
 import { simplifiedArrayButtonCustomizationScenario } from './scenarios/simplified-array-button-customization.scenario';
 import { simplifiedArrayButtonOptoutScenario } from './scenarios/simplified-array-button-optout.scenario';
 import { simplifiedArrayConditionalScenario } from './scenarios/simplified-array-conditional.scenario';
+import { simplifiedArrayDisabledScenario } from './scenarios/simplified-array-disabled.scenario';
 import { simplifiedArrayMinLengthScenario } from './scenarios/simplified-array-min-length.scenario';
 import { simplifiedArrayMaxLengthScenario } from './scenarios/simplified-array-max-length.scenario';
 import { simplifiedArrayContainerTemplateScenario } from './scenarios/simplified-array-container-template.scenario';
@@ -96,6 +97,7 @@ export const arrayFieldsSuite: TestSuite = {
     simplifiedArrayButtonCustomizationScenario,
     simplifiedArrayButtonOptoutScenario,
     simplifiedArrayConditionalScenario,
+    simplifiedArrayDisabledScenario,
 
     // Simplified array validation (minLength/maxLength)
     simplifiedArrayMinLengthScenario,
