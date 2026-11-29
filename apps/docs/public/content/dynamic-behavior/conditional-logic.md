@@ -198,6 +198,24 @@ Make fields read-only based on conditions.
 
 Once status is "submitted", the document number becomes read-only.
 
+### Containers
+
+Pages, groups, rows and arrays accept `hidden`, `disabled` and `readonly`, as a static flag or as logic. `disabled` and `readonly` apply to every field inside the container. On an array they also disable the add and remove buttons. Other buttons, such as submit and page navigation, are not affected.
+
+```typescript
+{
+  key: 'contacts',
+  type: 'array',
+  logic: [{
+    type: 'readonly',
+    condition: { type: 'fieldValue', fieldPath: 'status', operator: 'equals', value: 'submitted' },
+  }],
+  fields: [...],
+}
+```
+
+A field inside a disabled or readonly container cannot opt out with `disabled: false` or `readonly: false`.
+
 ## Basic Conditional Expression
 
 The most common conditional expression checks a specific field's value:

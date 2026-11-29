@@ -171,7 +171,7 @@ Validate FormConfig and get detailed error feedback.
 
 - "Hidden field missing REQUIRED value property"
 - "options MUST be at FIELD level, NOT inside props"
-- "Containers (group, row, array) only support 'hidden' logic type"
+- "Containers (page, group, row, array) support only 'hidden', 'disabled' and 'readonly' logic"
 
 **Examples:**
 

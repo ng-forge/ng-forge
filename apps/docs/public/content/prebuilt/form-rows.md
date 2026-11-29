@@ -216,7 +216,7 @@ Row containers support the `logic` property to conditionally show or hide the en
 }
 ```
 
-Only `'hidden'` is supported as a logic type on containers. For all available condition types and operators, see [Conditional Logic](/dynamic-behavior/conditional-logic).
+Containers also accept `disabled` and `readonly`, static or as logic, which apply to every field inside them. See [Containers](/dynamic-behavior/conditional-logic#containers). For all available condition types and operators, see [Conditional Logic](/dynamic-behavior/conditional-logic).
 
 ## Next Steps
 

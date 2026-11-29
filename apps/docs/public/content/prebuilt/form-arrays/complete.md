@@ -680,7 +680,7 @@ Array containers support the `logic` property to conditionally show or hide the 
 }
 ```
 
-When the array is hidden, all items and add/remove buttons are hidden with it. Only `'hidden'` is supported as a logic type on containers.
+When the array is hidden, all items and add/remove buttons are hidden with it. Arrays also accept `disabled` and `readonly`, static or as logic. They apply to every item field, and the add and remove buttons are disabled while the array is.
 
 For all available condition types and operators, see [Conditional Logic](/dynamic-behavior/conditional-logic).
 
