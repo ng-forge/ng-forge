@@ -24,7 +24,7 @@ import { FieldDef } from '@ng-forge/dynamic-forms/internal';
 import { normalizeSimplifiedArrays } from '../utils/array-field/normalize-simplified-arrays';
 import { DynamicFormError } from '@ng-forge/dynamic-forms/internal';
 import { isGroupField } from '@ng-forge/dynamic-forms/internal';
-import { isPageField, PageField } from '@ng-forge/dynamic-forms/internal';
+import { isPageField } from '@ng-forge/dynamic-forms/internal';
 import { EventBus } from '@ng-forge/dynamic-forms/internal';
 import { GoToPageEvent, PageNavigationOptions } from '../events/constants/go-to-page.event';
 import { FormClearEvent } from '../events/constants/form-clear.event';
@@ -327,18 +327,7 @@ export class FormStateManager<
   readonly pendingPageRequest = signal<{ index: number; options?: PageNavigationOptions } | null>(null);
 
   /** Page field definitions (for paged forms). */
-  readonly pageFieldDefinitions = computed(() => {
-    const config = this.activeConfig();
-    const mode = this.formModeDetection().mode;
-
-    if (mode === 'paged' && config?.fields) {
-      // Pages render their own children, so simplified arrays inside them must be
-      // expanded here too (array + generated add button), like the non-paged path.
-      return normalizeSimplifiedArrays(config.fields as FieldDef<unknown>[]).filter(isPageField);
-    }
-
-    return [] as PageField[];
-  });
+  readonly pageFieldDefinitions = computed(() => this.formSetup().pageFields ?? []);
 
   // ─────────────────────────────────────────────────────────────────────────────
   // Computed Signals - Form Setup
@@ -1283,6 +1272,7 @@ export class FormStateManager<
     return {
       fields: fieldsToRender,
       schemaFields: flattenedFields,
+      pageFields: mode === 'paged' ? validatedFields.filter(isPageField) : [],
       originalFields: fields,
       defaultValues,
       mode,

@@ -780,6 +780,21 @@ describe('FormStateManager', () => {
         ['people__add', 'add-array-item', 'Add person'],
       ]);
     });
+
+    it('drops unsupported addons from page fields, as in non-paged forms', () => {
+      const { stateManager } = initManager({
+        fields: [
+          {
+            type: 'page',
+            key: 'page1',
+            fields: [{ type: 'input', key: 'name', label: 'Name', addons: [{ slot: 'prefix', type: 'mystery-addon' }] }],
+          },
+        ],
+      } as TestFormConfig);
+
+      const [page] = stateManager.pageFieldDefinitions();
+      expect((page.fields as { addons?: unknown[] }[])[0].addons).toEqual([]);
+    });
   });
 
   // ─────────────────────────────────────────────────────────────────────
