@@ -103,6 +103,44 @@ const SAFE_METHODS: Record<string, ReadonlySet<string>> = {
 /** Every method name callable on some receiver type. A name outside this set can never be called. */
 export const ALLOWED_METHOD_NAMES: ReadonlySet<string> = new Set(Object.values(SAFE_METHODS).flatMap((methods) => [...methods]));
 
+/** Coerces each value to a number and drops the ones that aren't finite (blank fields, text, null). */
+function finiteNumbers(values: unknown[]): number[] {
+  return values
+    .filter((v) => v !== null && v !== '')
+    .map(Number)
+    .filter(Number.isFinite);
+}
+
+/** Spreads a single array argument, so `min(a, b)` and `min(list)` both work. */
+function numberArgs(args: unknown[]): number[] {
+  return finiteNumbers(args.length === 1 && Array.isArray(args[0]) ? args[0] : args);
+}
+
+/** Functions callable by bare name. Non-numeric values are skipped so a blank field doesn't turn the result into NaN. */
+const EXPRESSION_FUNCTIONS: Record<string, (...args: unknown[]) => unknown> = {
+  sum: (list, mapItem) => {
+    if (!Array.isArray(list)) return 0;
+    const values = typeof mapItem === 'function' ? list.map((item, i) => mapItem(item, i)) : list;
+    return finiteNumbers(values).reduce((total, n) => total + n, 0);
+  },
+  // toPrecision(15) removes binary noise first, so round(1.005, 2) gives 1.01
+  round: (value, decimals = 0) => {
+    const factor = 10 ** Number(decimals);
+    return Math.round(Number((Number(value) * factor).toPrecision(15))) / factor;
+  },
+  min: (...args) => {
+    const values = numberArgs(args);
+    return values.length > 0 ? Math.min(...values) : undefined;
+  },
+  max: (...args) => {
+    const values = numberArgs(args);
+    return values.length > 0 ? Math.max(...values) : undefined;
+  },
+};
+
+/** Names callable as a direct function call: `sum`, `round`, `min`, `max`. */
+export const EXPRESSION_FUNCTION_NAMES: ReadonlySet<string> = new Set(Object.keys(EXPRESSION_FUNCTIONS));
+
 /**
  * Blacklist of property names that should not be accessible
  * These properties can leak information about object structure or enable attacks
@@ -294,7 +332,11 @@ export class Evaluator {
   }
 
   private evaluateCallExpression(node: { callee: ASTNode; arguments: ASTNode[]; optional?: boolean }): unknown {
-    // Only allow method calls (member access). Computed access (`obj['method']()`)
+    if (node.callee.type === 'Identifier' && EXPRESSION_FUNCTION_NAMES.has(node.callee.name)) {
+      return EXPRESSION_FUNCTIONS[node.callee.name](...node.arguments.map((arg) => this.evaluate(arg)));
+    }
+
+    // Otherwise only allow method calls (member access). Computed access (`obj['method']()`)
     // is also rejected — the security model whitelists method names statically.
     if (node.callee.type !== 'MemberAccess') {
       throw new ExpressionParserError('Only method calls are allowed, not arbitrary function calls', 0, this.expression);
