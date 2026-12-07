@@ -1,5 +1,5 @@
 import { ASTNode } from './types';
-import { ALLOWED_METHOD_NAMES } from './evaluator';
+import { ALLOWED_METHOD_NAMES, EXPRESSION_FUNCTION_NAMES } from './evaluator';
 import { ExpressionParser } from './expression-parser';
 
 /** Variables a condition expression can read (the keys of `EvaluationContext`). */
@@ -38,6 +38,10 @@ export function findStaticExpressionProblems(ast: ASTNode, scope: ReadonlySet<st
         visit(node.property, locals);
         return;
       case 'CallExpression':
+        if (node.callee.type === 'Identifier' && EXPRESSION_FUNCTION_NAMES.has(node.callee.name)) {
+          node.arguments.forEach((arg) => visit(arg, locals));
+          return;
+        }
         if (node.callee.type === 'MemberAccess') {
           if (!ALLOWED_METHOD_NAMES.has(node.callee.property)) problems.add(`method '${node.callee.property}' is not allowed`);
         } else {
