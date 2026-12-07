@@ -1,6 +1,12 @@
 import { computed, inject, Signal } from '@angular/core';
 import { DynamicFormLogger } from '@ng-forge/dynamic-forms';
-import { ARRAY_CONTEXT, ArrayAllowedChildren, FIELD_SIGNAL_CONTEXT, isFieldTreeLocked } from '@ng-forge/dynamic-forms/internal';
+import {
+  ARRAY_CONTEXT,
+  ArrayAllowedChildren,
+  FIELD_SIGNAL_CONTEXT,
+  isFieldTreeLocked,
+  RootFormRegistryService,
+} from '@ng-forge/dynamic-forms/internal';
 
 /**
  * Context for array button mapping, containing resolved array information.
@@ -53,6 +59,7 @@ export interface ArrayButtonEventContext {
 export function resolveArrayButtonContext(fieldKey: string, buttonType: string, explicitArrayKey?: string): ArrayButtonContext {
   const arrayContext = inject(ARRAY_CONTEXT, { optional: true });
   const scope = inject(FIELD_SIGNAL_CONTEXT, { optional: true });
+  const rootFormRegistry = inject(RootFormRegistryService, { optional: true });
   const logger = inject(DynamicFormLogger);
 
   // Priority: explicit arrayKey from fieldDef > arrayKey from context
@@ -80,17 +87,24 @@ export function resolveArrayButtonContext(fieldKey: string, buttonType: string, 
       return (arrayContext?.formValue ?? {}) as Record<string, unknown>;
     },
     isInsideArray: arrayContext !== null,
-    // Inside the array, its context knows the state. A button beside the array finds it by key.
+    // Inside the array, its context knows the state. A button elsewhere finds it by key, in its own scope or at the root.
     locked: computed(() => {
       if (arrayContext?.locked && arrayContext.arrayKey === targetArrayKey) return arrayContext.locked();
-      return !!targetArrayKey && isFieldTreeLocked((scope?.form as Record<string, unknown> | undefined)?.[targetArrayKey]);
+      if (!targetArrayKey) return false;
+      const node =
+        (scope?.form as Record<string, unknown> | undefined)?.[targetArrayKey] ??
+        (rootFormRegistry?.rootForm() as Record<string, unknown> | undefined)?.[targetArrayKey];
+      return isFieldTreeLocked(node);
     }),
   };
 }
 
-/** Disables an array button while its array is disabled or readonly. */
+/**
+ * Disables an array button while its array is disabled or readonly. Always emits `disabled`,
+ * since inputs only update keys that are present and the button must re-enable on unlock.
+ */
 export function withArrayLock<T extends { disabled?: boolean }>(logic: T, ctx: ArrayButtonContext): T {
-  return ctx.locked() ? { ...logic, disabled: true } : logic;
+  return { ...logic, disabled: ctx.locked() || (logic.disabled ?? false) };
 }
 
 /**

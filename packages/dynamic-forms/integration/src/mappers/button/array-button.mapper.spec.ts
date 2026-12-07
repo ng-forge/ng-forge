@@ -630,6 +630,30 @@ describe('Array Button Mappers with Logic', () => {
       expect(inputs()['disabled']).toBe(true);
     });
 
+    it('re-enables the button by emitting disabled: false when the array unlocks', () => {
+      setRegistry();
+      const locked = signal(true);
+      const inputs = runInInjectionContext(createInjector({ arrayLocked: locked }), () =>
+        removeArrayItemButtonMapper({ key: 'remove', type: 'removeArrayItem', label: 'Remove' } as BaseArrayRemoveButtonField<unknown>),
+      );
+
+      expect(inputs()['disabled']).toBe(true);
+      locked.set(false);
+      expect(inputs()['disabled']).toBe(false);
+    });
+
+    it('finds a root array the button targets from a nested scope', () => {
+      setRegistry();
+      rootFormSignal.set({ items: () => ({ disabled: () => true, readonly: () => false }) } as unknown as FieldTree<
+        Record<string, unknown>
+      >);
+      const inputs = runInInjectionContext(createInjector({}), () =>
+        addArrayItemButtonMapper({ key: 'add', type: 'addArrayItem', label: 'Add', arrayKey: 'items' } as BaseArrayAddButtonField<unknown>),
+      );
+
+      expect(inputs()['disabled']).toBe(true);
+    });
+
     it('leaves the add button enabled beside an editable array', () => {
       setRegistry();
       const inputs = runInInjectionContext(createInjector({ scopeArray: { disabled: false, readonly: false } }), () =>
