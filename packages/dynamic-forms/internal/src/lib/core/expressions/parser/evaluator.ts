@@ -103,12 +103,15 @@ const SAFE_METHODS: Record<string, ReadonlySet<string>> = {
 /** Every method name callable on some receiver type. A name outside this set can never be called. */
 export const ALLOWED_METHOD_NAMES: ReadonlySet<string> = new Set(Object.values(SAFE_METHODS).flatMap((methods) => [...methods]));
 
-/** Coerces each value to a number and drops the ones that aren't finite (blank fields, text, null). */
+/** The value as a finite number, or undefined for blank fields, text and null. */
+function toFiniteNumber(value: unknown): number | undefined {
+  if (value === null || (typeof value === 'string' && value.trim() === '')) return undefined;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : undefined;
+}
+
 function finiteNumbers(values: unknown[]): number[] {
-  return values
-    .filter((v) => v !== null && v !== '')
-    .map(Number)
-    .filter(Number.isFinite);
+  return values.map(toFiniteNumber).filter((n): n is number => n !== undefined);
 }
 
 /** Spreads a single array argument, so `min(a, b)` and `min(list)` both work. */
@@ -123,10 +126,15 @@ const EXPRESSION_FUNCTIONS: Record<string, (...args: unknown[]) => unknown> = {
     const values = typeof mapItem === 'function' ? list.map((item, i) => mapItem(item, i)) : list;
     return finiteNumbers(values).reduce((total, n) => total + n, 0);
   },
-  // toPrecision(15) removes binary noise first, so round(1.005, 2) gives 1.01
+  // Halves round away from zero. The epsilon nudge absorbs binary noise, so round(1.005, 2) gives 1.01.
   round: (value, decimals = 0) => {
+    const n = toFiniteNumber(value);
+    if (n === undefined) return undefined;
     const factor = 10 ** Number(decimals);
-    return Math.round(Number((Number(value) * factor).toPrecision(15))) / factor;
+    const scaled = Math.abs(n) * factor;
+    // Past 2^52 a double has no fractional part left to round
+    if (!Number.isFinite(scaled) || scaled >= 2 ** 52) return n;
+    return (Math.sign(n) * Math.round(scaled * (1 + Number.EPSILON))) / factor;
   },
   min: (...args) => {
     const values = numberArgs(args);

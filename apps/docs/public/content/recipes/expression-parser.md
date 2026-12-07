@@ -259,19 +259,21 @@ const config = {
 
 Four helpers can be called by name, without an object in front:
 
-| Helper                                   | Result                                                                            |
-| ---------------------------------------- | --------------------------------------------------------------------------------- |
-| `sum(list)`, `sum(list, item => expr)`   | Total of the list, or of `expr` for each item. An empty or missing list gives `0` |
-| `round(value)`, `round(value, decimals)` | `value` rounded to `decimals` places (default `0`)                                |
-| `min(a, b, ...)`, `min(list)`            | Smallest number, or `undefined` when there is none                                |
-| `max(a, b, ...)`, `max(list)`            | Largest number, or `undefined` when there is none                                 |
+| Helper                                   | Result                                                                                                             |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `sum(list)`, `sum(list, item => expr)`   | Total of the list, or of `expr` for each item. An empty or missing list gives `0`                                  |
+| `round(value)`, `round(value, decimals)` | `value` rounded to `decimals` places (default `0`), halves away from zero. `undefined` when `value` isn't a number |
+| `min(a, b, ...)`, `min(list)`            | Smallest number, or `undefined` when there is none                                                                 |
+| `max(a, b, ...)`, `max(list)`            | Largest number, or `undefined` when there is none                                                                  |
 
-Blank and non-numeric values are skipped, so an empty field in one line item doesn't turn the total into `NaN`.
+Numeric strings such as `'2'` count as numbers. `null`, empty or whitespace-only strings and other values that aren't numbers are skipped, so an empty field in one line item doesn't turn the total into `NaN`. Because `round` gives `undefined` for such a value, `round(formValue.amount, 2) ?? 0` supplies a fallback.
 
 ```typescript
 {
   key: 'total',
   type: 'input',
+  value: 0,
+  props: { type: 'number' },
   derivation: 'round(sum(formValue.items, i => i.qty * i.price), 2)',
 }
 ```
@@ -365,7 +367,7 @@ expression: 'formValue.age >= 18 && formValue.email.includes("@example.com")';
 
 As in JavaScript, `??` can't be mixed with `&&` or `||` without parentheses: write `(a ?? b) || c`.
 
-**Not Supported**: assignment (`x = 5`, `x++`), `new` keyword, global objects and functions other than the [number helpers](#number-helpers) (`String(x)`, `Number(x)`, `Array.isArray(x)`, `Math`, `JSON`), function declarations, class declarations, spread (`[...arr]`), destructuring, template literals, regex literals. Method calls remain whitelist-only; arrow functions can only invoke methods that pass the whitelist (e.g., `.map`, `.filter`, `.reduce`), and the same blocklist (`constructor`, `__proto__`, etc.) applies to both dotted and computed member access.
+**Not Supported**: assignment (`x = 5`, `x++`), `new` keyword, global objects and functions other than the [number helpers](#number-helpers) (`String(x)`, `Number(x)`, `Array.isArray(x)`, `Math`, `JSON`), function declarations, class declarations, spread (`[...arr]`), destructuring, template literals, regex literals. Method calls remain whitelist-only; arrow functions can only invoke methods that pass the whitelist (e.g., `.map`, `.filter`, `.reduce`) and the [number helpers](#number-helpers), and the same blocklist (`constructor`, `__proto__`, etc.) applies to both dotted and computed member access.
 
 An expression the parser can't read makes its rule evaluate to `false`. In development builds, the form checks every condition expression at startup and logs a warning that names the field, the expression and the reason. Besides syntax errors, it flags direct function calls (`String(x)`), methods outside the whitelist, and names that aren't context variables (`Math`), which would otherwise read as `undefined`.
 

@@ -580,6 +580,32 @@ describe('ExpressionParser', () => {
       expect(ExpressionParser.evaluate('min(values)', { values: [] })).toBeUndefined();
     });
 
+    it('skips whitespace-only strings', () => {
+      expect(ExpressionParser.evaluate('min(values)', { values: ['  ', 5] })).toBe(5);
+      expect(ExpressionParser.evaluate('max(values)', { values: ['  ', -3] })).toBe(-3);
+    });
+
+    it('rounds a blank or non-numeric value to undefined, so ?? can supply a fallback', () => {
+      expect(ExpressionParser.evaluate('round(value, 2)', { value: null })).toBeUndefined();
+      expect(ExpressionParser.evaluate('round(value, 2)', { value: '' })).toBeUndefined();
+      expect(ExpressionParser.evaluate('round(value, 2) ?? 7', { value: 'x' })).toBe(7);
+      expect(ExpressionParser.evaluate('round(0, 2)', {})).toBe(0);
+    });
+
+    it('rounds halves away from zero', () => {
+      expect(ExpressionParser.evaluate('round(-2.5)', {})).toBe(-3);
+      expect(ExpressionParser.evaluate('round(-1.005, 2)', {})).toBe(-1.01);
+    });
+
+    it('keeps large values intact when rounding', () => {
+      expect(ExpressionParser.evaluate('round(1000000000000001)', {})).toBe(1000000000000001);
+      expect(ExpressionParser.evaluate('round(value, 2)', { value: 1e308 })).toBe(1e308);
+    });
+
+    it('can be called inside arrow bodies', () => {
+      expect(ExpressionParser.evaluate('sum(items, i => round(i, 1))', { items: [1.04, 2.06] })).toBeCloseTo(3.1);
+    });
+
     it('still rejects other direct function calls', () => {
       expect(() => ExpressionParser.evaluate('parseInt("1")', { parseInt })).toThrow(ExpressionParserError);
     });
