@@ -25,8 +25,8 @@ describe('ContainerLogicConfig - Exhaustive Whitelist', () => {
   });
 
   describe('property types', () => {
-    it('type is literal hidden', () => {
-      expectTypeOf<ContainerLogicConfig['type']>().toEqualTypeOf<'hidden'>();
+    it('type is hidden, disabled or readonly', () => {
+      expectTypeOf<ContainerLogicConfig['type']>().toEqualTypeOf<'hidden' | 'disabled' | 'readonly'>();
     });
 
     it('condition', () => {
