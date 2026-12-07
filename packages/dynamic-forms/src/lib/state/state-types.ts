@@ -3,6 +3,7 @@ import { FieldTypeDefinition } from '@ng-forge/dynamic-forms/internal';
 import { FormConfig } from '@ng-forge/dynamic-forms/internal';
 import { RegisteredFieldTypes } from '@ng-forge/dynamic-forms/internal';
 import { FormMode } from '@ng-forge/dynamic-forms/internal';
+import { PageField } from '@ng-forge/dynamic-forms/internal';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Discriminant constants
@@ -123,6 +124,8 @@ export interface FormSetup {
   readonly fields: FieldDef<unknown>[];
   /** All schema fields for validation (flattened from all pages/containers). */
   readonly schemaFields: FieldDef<unknown>[];
+  /** Sanitized page definitions (paged mode only). */
+  readonly pageFields?: PageField[];
   readonly originalFields?: FieldDef<unknown>[];
   readonly defaultValues: Record<string, unknown>;
   readonly mode: FormMode;
