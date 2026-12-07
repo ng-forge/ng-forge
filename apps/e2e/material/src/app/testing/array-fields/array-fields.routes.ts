@@ -173,6 +173,11 @@ const routes: Routes = [
     loadComponent: () => import('../shared/test-scenario.component').then((m) => m.TestScenarioComponent),
     data: { scenario: getArrayFieldsScenario('simplified-array-conditional') },
   },
+  {
+    path: 'simplified-array-disabled',
+    loadComponent: () => import('../shared/test-scenario.component').then((m) => m.TestScenarioComponent),
+    data: { scenario: getArrayFieldsScenario('simplified-array-disabled') },
+  },
   // Simplified array validation (minLength/maxLength)
   {
     path: 'simplified-array-min-length',

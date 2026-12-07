@@ -14,7 +14,13 @@ import {
   NonFieldLogicConfig,
   RootFormRegistryService,
 } from '@ng-forge/dynamic-forms/internal';
-import { buildArrayButtonEventContext, EventArg, resolveArrayButtonContext, resolveArrayButtonEventArgs } from './array-button.utils';
+import {
+  buildArrayButtonEventContext,
+  EventArg,
+  resolveArrayButtonContext,
+  resolveArrayButtonEventArgs,
+  withArrayLock,
+} from './array-button.utils';
 import { applyNonFieldLogic, injectNonFieldEvaluationContext } from './non-field-logic.utils';
 
 // =============================================================================
@@ -98,7 +104,7 @@ export function addArrayItemButtonMapper<TProps>(fieldDef: BaseArrayAddButtonFie
       event: AppendArrayItemEvent,
       eventArgs: resolveArrayButtonEventArgs(fieldDef.eventArgs, ['$arrayKey', '$template']),
       eventContext: buildArrayButtonEventContext(fieldDef.key, ctx, fieldDef.template),
-      ...applyNonFieldLogic(rootFormRegistry, fieldDef, evaluationContext),
+      ...withArrayLock(applyNonFieldLogic(rootFormRegistry, fieldDef, evaluationContext), ctx),
     };
   });
 }
@@ -121,7 +127,7 @@ export function prependArrayItemButtonMapper<TProps>(fieldDef: BaseArrayAddButto
       event: PrependArrayItemEvent,
       eventArgs: resolveArrayButtonEventArgs(fieldDef.eventArgs, ['$arrayKey', '$template']),
       eventContext: buildArrayButtonEventContext(fieldDef.key, ctx, fieldDef.template),
-      ...applyNonFieldLogic(rootFormRegistry, fieldDef, evaluationContext),
+      ...withArrayLock(applyNonFieldLogic(rootFormRegistry, fieldDef, evaluationContext), ctx),
     };
   });
 }
@@ -144,7 +150,7 @@ export function insertArrayItemButtonMapper<TProps>(fieldDef: BaseInsertArrayIte
       event: InsertArrayItemEvent,
       eventArgs: resolveArrayButtonEventArgs(fieldDef.eventArgs, ['$arrayKey', fieldDef.index, '$template']),
       eventContext: buildArrayButtonEventContext(fieldDef.key, ctx, fieldDef.template),
-      ...applyNonFieldLogic(rootFormRegistry, fieldDef, evaluationContext),
+      ...withArrayLock(applyNonFieldLogic(rootFormRegistry, fieldDef, evaluationContext), ctx),
     };
   });
 }
@@ -177,7 +183,7 @@ export function removeArrayItemButtonMapper<TProps>(fieldDef: BaseArrayRemoveBut
       event: eventType,
       eventArgs: resolveArrayButtonEventArgs(fieldDef.eventArgs, defaultEventArgs),
       eventContext: buildArrayButtonEventContext(fieldDef.key, ctx),
-      ...applyNonFieldLogic(rootFormRegistry, fieldDef, evaluationContext),
+      ...withArrayLock(applyNonFieldLogic(rootFormRegistry, fieldDef, evaluationContext), ctx),
     };
   });
 }
@@ -197,7 +203,7 @@ export function popArrayItemButtonMapper<TProps>(fieldDef: BaseArrayRemoveButton
       event: PopArrayItemEvent,
       eventArgs: resolveArrayButtonEventArgs(fieldDef.eventArgs, ['$arrayKey']),
       eventContext: buildArrayButtonEventContext(fieldDef.key, ctx),
-      ...applyNonFieldLogic(rootFormRegistry, fieldDef, evaluationContext),
+      ...withArrayLock(applyNonFieldLogic(rootFormRegistry, fieldDef, evaluationContext), ctx),
     };
   });
 }
@@ -217,7 +223,7 @@ export function shiftArrayItemButtonMapper<TProps>(fieldDef: BaseArrayRemoveButt
       event: ShiftArrayItemEvent,
       eventArgs: resolveArrayButtonEventArgs(fieldDef.eventArgs, ['$arrayKey']),
       eventContext: buildArrayButtonEventContext(fieldDef.key, ctx),
-      ...applyNonFieldLogic(rootFormRegistry, fieldDef, evaluationContext),
+      ...withArrayLock(applyNonFieldLogic(rootFormRegistry, fieldDef, evaluationContext), ctx),
     };
   });
 }

@@ -14,6 +14,7 @@ import { DynamicFormLogger } from '@ng-forge/dynamic-forms';
 import {
   ARRAY_CONTEXT,
   DEFAULT_PROPS,
+  FIELD_SIGNAL_CONTEXT,
   EXTERNAL_DATA,
   FieldContextRegistryService,
   FunctionRegistryService,
@@ -577,6 +578,89 @@ describe('Array Button Mappers with Logic', () => {
       entity.set({ items: [{ n: 1 }, { n: 2 }] });
       probe();
       expect(evals).toBe(baseline);
+    });
+  });
+
+  describe('a disabled or readonly array', () => {
+    function createInjector(providers: { arrayLocked?: Signal<boolean>; scopeArray?: { disabled: boolean; readonly: boolean } }): Injector {
+      const scopeForm = providers.scopeArray
+        ? { items: () => ({ disabled: () => providers.scopeArray!.disabled, readonly: () => providers.scopeArray!.readonly }) }
+        : {};
+      return Injector.create({
+        parent: createTestInjector(),
+        providers: [
+          {
+            provide: ARRAY_CONTEXT,
+            useValue: providers.arrayLocked
+              ? {
+                  arrayKey: 'items',
+                  index: signal(0),
+                  formValue: {},
+                  field: { key: 'items', type: 'array' },
+                  locked: providers.arrayLocked,
+                }
+              : undefined,
+          },
+          { provide: FIELD_SIGNAL_CONTEXT, useValue: { form: scopeForm } },
+        ],
+      });
+    }
+
+    it('disables a remove button inside the array while the array is locked', () => {
+      setRegistry();
+      const locked = signal(false);
+      const inputs = runInInjectionContext(createInjector({ arrayLocked: locked }), () =>
+        removeArrayItemButtonMapper({ key: 'remove', type: 'removeArrayItem', label: 'Remove' } as BaseArrayRemoveButtonField<unknown>),
+      );
+
+      expect(inputs()['disabled']).toBeFalsy();
+      locked.set(true);
+      expect(inputs()['disabled']).toBe(true);
+    });
+
+    it.each([
+      ['disabled', { disabled: true, readonly: false }],
+      ['readonly', { disabled: false, readonly: true }],
+    ])('disables an add button placed beside a %s array', (_state, scopeArray) => {
+      setRegistry();
+      const inputs = runInInjectionContext(createInjector({ scopeArray }), () =>
+        addArrayItemButtonMapper({ key: 'add', type: 'addArrayItem', label: 'Add', arrayKey: 'items' } as BaseArrayAddButtonField<unknown>),
+      );
+
+      expect(inputs()['disabled']).toBe(true);
+    });
+
+    it('re-enables the button by emitting disabled: false when the array unlocks', () => {
+      setRegistry();
+      const locked = signal(true);
+      const inputs = runInInjectionContext(createInjector({ arrayLocked: locked }), () =>
+        removeArrayItemButtonMapper({ key: 'remove', type: 'removeArrayItem', label: 'Remove' } as BaseArrayRemoveButtonField<unknown>),
+      );
+
+      expect(inputs()['disabled']).toBe(true);
+      locked.set(false);
+      expect(inputs()['disabled']).toBe(false);
+    });
+
+    it('finds a root array the button targets from a nested scope', () => {
+      setRegistry();
+      rootFormSignal.set({ items: () => ({ disabled: () => true, readonly: () => false }) } as unknown as FieldTree<
+        Record<string, unknown>
+      >);
+      const inputs = runInInjectionContext(createInjector({}), () =>
+        addArrayItemButtonMapper({ key: 'add', type: 'addArrayItem', label: 'Add', arrayKey: 'items' } as BaseArrayAddButtonField<unknown>),
+      );
+
+      expect(inputs()['disabled']).toBe(true);
+    });
+
+    it('leaves the add button enabled beside an editable array', () => {
+      setRegistry();
+      const inputs = runInInjectionContext(createInjector({ scopeArray: { disabled: false, readonly: false } }), () =>
+        addArrayItemButtonMapper({ key: 'add', type: 'addArrayItem', label: 'Add', arrayKey: 'items' } as BaseArrayAddButtonField<unknown>),
+      );
+
+      expect(inputs()['disabled']).toBeFalsy();
     });
   });
 });

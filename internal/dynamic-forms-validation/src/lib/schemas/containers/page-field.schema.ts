@@ -3,11 +3,11 @@ import { BaseFieldDefSchema } from '../field/field-def.schema';
 import { ConditionalExpressionSchema } from '../logic/conditional-expression.schema';
 
 /**
- * Schema for container logic configuration (only 'hidden' type allowed).
+ * Schema for container logic configuration: hidden for the container, disabled/readonly for the fields inside it.
  * Shared by page, group, row, and array containers.
  */
 export const ContainerLogicConfigSchema = z.object({
-  type: z.literal('hidden'),
+  type: z.enum(['hidden', 'disabled', 'readonly']),
   condition: z.union([ConditionalExpressionSchema, z.boolean()]),
 });
 
@@ -47,7 +47,7 @@ export function createPageFieldSchema<T extends ZodTypeAny>(childFieldSchema: T)
     fields: z.array(childFieldSchema),
 
     /**
-     * Page-specific logic (only 'hidden' is allowed).
+     * Page-specific logic (hidden, disabled, readonly).
      */
     logic: z.array(ContainerLogicConfigSchema).optional(),
   });

@@ -26,11 +26,11 @@ export interface GenericField {
 }
 
 /**
- * Container logic config schema (only 'hidden' type allowed).
+ * Container logic config schema: hidden for the container, disabled/readonly for the fields inside it.
  * Used by all container types: page, row, group, and array.
  */
 const ContainerLogicSchema = z.object({
-  type: z.literal('hidden'),
+  type: z.enum(['hidden', 'disabled', 'readonly']),
   condition: z.union([ConditionalExpressionSchema, z.boolean()]),
 });
 
@@ -163,21 +163,21 @@ export function createContainerSchemas<T extends ZodTypeAny>(options: ContainerS
   });
 
   // Row can contain whatever a container can (it resolves to one): no pages.
-  // Rows support only 'hidden' logic type for conditional visibility
+  // Rows support hidden, disabled and readonly logic
   const RowFieldSchema = ContainerBaseSchema.extend({
     type: z.literal('row'),
     fields: z.array(AnyFieldSchema),
-    // Container logic - only 'hidden' type allowed (same as pages)
+    // Container logic: hidden, disabled, readonly (same as pages)
     logic: z.array(ContainerLogicSchema).optional(),
   });
 
   // Group can contain: rows, leaves (no pages, groups)
-  // Groups support only 'hidden' logic type for conditional visibility
+  // Groups support hidden, disabled and readonly logic
   const GroupFieldSchema = ContainerBaseSchema.extend({
     type: z.literal('group'),
     fields: z.array(AnyFieldSchema),
     ...ContainerValidationShape,
-    // Container logic - only 'hidden' type allowed (same as pages)
+    // Container logic: hidden, disabled, readonly (same as pages)
     logic: z.array(ContainerLogicSchema).optional(),
   });
 

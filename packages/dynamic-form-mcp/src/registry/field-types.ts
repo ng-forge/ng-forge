@@ -332,7 +332,7 @@ export const FIELD_TYPES: FieldTypeInfo[] = [
     type: 'row',
     category: 'container',
     description:
-      "Horizontal layout container for grouping fields in columns. Rows do NOT have a label property. Supports only 'hidden' logic type for conditional visibility.",
+      "Horizontal layout container for grouping fields in columns. Rows do NOT have a label property. Supports 'hidden' logic for conditional visibility, and 'disabled'/'readonly' (static or logic) for every field inside it.",
     valueType: undefined,
     baseInterface: 'FieldDef',
     props: {
@@ -374,7 +374,7 @@ export const FIELD_TYPES: FieldTypeInfo[] = [
   key: 'nameRow',
   type: 'row',
   // NOTE: Rows do NOT have a label property
-  // Rows support only 'hidden' logic type for conditional visibility
+  // Rows support hidden, disabled and readonly logic
   fields: [
     { key: 'firstName', type: 'input', label: 'First Name', col: 6 },
     { key: 'lastName', type: 'input', label: 'Last Name', col: 6 }
@@ -389,7 +389,7 @@ export const FIELD_TYPES: FieldTypeInfo[] = [
     type: 'group',
     category: 'container',
     description:
-      "Nested form group container creating a sub-object in form values. Groups are logical containers only and do NOT have a label property. Supports only 'hidden' logic type for conditional visibility. Supports `required` (cascades to every descendant; a descendant's own `required` wins) and container-level `validators` + `validationMessages` for cross-field rules over the group's children — `ctx.value()` resolves to the group's object.",
+      "Nested form group container creating a sub-object in form values. Groups are logical containers only and do NOT have a label property. Supports 'hidden' logic for conditional visibility, and 'disabled'/'readonly' (static or logic) for every field inside it. Supports `required` (cascades to every descendant; a descendant's own `required` wins) and container-level `validators` + `validationMessages` for cross-field rules over the group's children — `ctx.value()` resolves to the group's object.",
     valueType: 'object',
     baseInterface: 'FieldDef',
     props: {
@@ -482,7 +482,7 @@ export const FIELD_TYPES: FieldTypeInfo[] = [
     type: 'array',
     category: 'container',
     description:
-      'Repeatable field group for dynamic lists/arrays. Arrays do NOT have a label property. Use "fields" (not "template") to define the item template. Supports only \'hidden\' logic type for conditional visibility. Supports minLength/maxLength for array size validation, `required` (cascades to every field in each item), and container-level `validators` + `validationMessages` for rules over the item list — `ctx.value()` resolves to the array of items. Full-API arrays are positional — each item must have its own entry in `fields`. For homogeneous arrays driven by a value (e.g., tags, contacts), use the simplified array API (`template` + `value`) instead. Each array item is rendered inside a `<div class="df-array-item">` wrapper with `role="group"`, `aria-label="Item N"` (1-based), `data-array-item-id`, and `data-array-item-index` attributes for styling, accessibility, and testing.',
+      'Repeatable field group for dynamic lists/arrays. Arrays do NOT have a label property. Use "fields" (not "template") to define the item template. Supports \'hidden\' logic for conditional visibility, and \'disabled\'/\'readonly\' (static or logic) for every field inside it. Its add/remove buttons follow a disabled or readonly array. Supports minLength/maxLength for array size validation, `required` (cascades to every field in each item), and container-level `validators` + `validationMessages` for rules over the item list — `ctx.value()` resolves to the array of items. Full-API arrays are positional — each item must have its own entry in `fields`. For homogeneous arrays driven by a value (e.g., tags, contacts), use the simplified array API (`template` + `value`) instead. Each array item is rendered inside a `<div class="df-array-item">` wrapper with `role="group"`, `aria-label="Item N"` (1-based), `data-array-item-id`, and `data-array-item-index` attributes for styling, accessibility, and testing.',
     valueType: 'T[]',
     baseInterface: 'FieldDef',
     props: {
@@ -607,7 +607,7 @@ export const FIELD_TYPES: FieldTypeInfo[] = [
     type: 'container',
     category: 'container',
     description:
-      "Wraps its children in UI chrome via a chain of wrapper components. Containers do NOT have a label property and do NOT create a nesting level in form values \u2014 child values are flattened into the parent, exactly like rows. The 'wrappers' property is REQUIRED (use [] for no chrome). A container is NOT a group with chrome and the two are not substitutable: a container flattens child values into the parent (like a row), while a group nests them under its own key and owns a schema path, so swapping one for the other changes the submitted value shape and which validators can run. Wrappers are applied outermost-first, so the first entry in the array is the outermost element. Supports only 'hidden' logic type for conditional visibility. Like `row` and `page`, a container flattens into its parent and has no schema path of its own, so it does NOT support container-level `validators`, `required` or `validationMessages` — use `group` or `array` for cross-field rules.",
+      "Wraps its children in UI chrome via a chain of wrapper components. Containers do NOT have a label property and do NOT create a nesting level in form values \u2014 child values are flattened into the parent, exactly like rows. The 'wrappers' property is REQUIRED (use [] for no chrome). A container is NOT a group with chrome and the two are not substitutable: a container flattens child values into the parent (like a row), while a group nests them under its own key and owns a schema path, so swapping one for the other changes the submitted value shape and which validators can run. Wrappers are applied outermost-first, so the first entry in the array is the outermost element. Supports 'hidden' logic for conditional visibility, and 'disabled'/'readonly' (static or logic) for every field inside it. Like `row` and `page`, a container flattens into its parent and has no schema path of its own, so it does NOT support container-level `validators`, `required` or `validationMessages` — use `group` or `array` for cross-field rules.",
     valueType: undefined,
     baseInterface: 'FieldDef',
     props: {

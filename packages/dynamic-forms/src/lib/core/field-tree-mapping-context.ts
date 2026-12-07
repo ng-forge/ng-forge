@@ -41,6 +41,23 @@ export interface FieldTreeMappingContext {
    * — so an explicit `required: false` opts back out of an inherited `true`.
    */
   readonly ancestorRequired?: boolean;
+
+  /** `disabled` inherited from ancestor containers. `undefined` when no ancestor declares it. */
+  readonly ancestorDisabled?: InheritedFlag;
+
+  /** `readonly` inherited from ancestor containers. `undefined` when no ancestor declares it. */
+  readonly ancestorReadonly?: InheritedFlag;
+}
+
+/**
+ * A disabled/readonly state inherited from ancestor containers: `always` for a static
+ * `true`, otherwise the reactive conditions of every ancestor that declares one.
+ *
+ * @internal
+ */
+export interface InheritedFlag {
+  readonly always: boolean;
+  readonly logics: readonly LogicFn<unknown, boolean>[];
 }
 
 /**
@@ -135,12 +152,44 @@ export function resolveDescendantContext(
     }
   }
 
+  const ancestorDisabled = foldInheritedFlag(fieldDef, 'disabled', ownContext.ancestorDisabled);
+  const ancestorReadonly = foldInheritedFlag(fieldDef, 'readonly', ownContext.ancestorReadonly);
+  if (ancestorDisabled !== ownContext.ancestorDisabled || ancestorReadonly !== ownContext.ancestorReadonly) {
+    mutated = true;
+  }
+
   if (!mutated) return ownContext;
 
   return {
-    validateWhenHidden: ownContext.validateWhenHidden,
+    ...ownContext,
     ancestorAlwaysHidden,
     ancestorHiddenLogics,
     ancestorRequired,
+    ancestorDisabled,
+    ancestorReadonly,
   };
+}
+
+/** Adds a container's own `disabled`/`readonly` (static or logic) to the inherited state. */
+function foldInheritedFlag(
+  fieldDef: FieldDef<unknown> & Partial<Pick<FieldWithValidation, 'logic'>>,
+  flag: 'disabled' | 'readonly',
+  inherited: InheritedFlag | undefined,
+): InheritedFlag | undefined {
+  if (inherited?.always) return inherited;
+  if (fieldDef[flag] === true) return { always: true, logics: [] };
+
+  const inheritedLogics = inherited?.logics ?? [];
+  let logics = inheritedLogics;
+  for (const logic of fieldDef.logic ?? []) {
+    if (!isStateLogicConfig(logic) || logic.type !== flag) continue;
+    const condition = logic.condition;
+    if (condition === true) return { always: true, logics: [] };
+    // Form-state strings ('formInvalid', etc.) are button conditions, as for hidden above.
+    if (condition === false || typeof condition === 'string') continue;
+    logics = [...logics, createLogicFunction(condition) as LogicFn<unknown, boolean>];
+  }
+
+  if (logics === inheritedLogics) return inherited;
+  return { always: false, logics };
 }

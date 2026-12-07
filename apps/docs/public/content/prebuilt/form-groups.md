@@ -163,7 +163,7 @@ Group containers support the `logic` property to conditionally show or hide the 
 }
 ```
 
-When the group is hidden, all its nested fields are hidden with it. Only `'hidden'` is supported as a logic type on containers (not `required`, `readonly`, or `disabled`).
+When the group is hidden, all its nested fields are hidden with it. Groups also accept `disabled` and `readonly`, static or as logic, which apply to every nested field. `required` logic is not supported on containers.
 
 For all available condition types and operators, see [Conditional Logic](/dynamic-behavior/conditional-logic).
 

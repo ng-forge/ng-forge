@@ -110,8 +110,9 @@ These are the mistakes that come up most often. The full set is in
 1. **\`options\` goes at field level**, never inside \`props\`.
 2. **Hidden fields require \`value\`** and support nothing else: no validators,
    no \`required\`, no \`props\`, no \`col\`.
-3. **Containers (page, group, row, array) accept only \`hidden\` logic.** Put
-   \`disabled\`, \`required\`, \`readonly\`, and \`derivation\` on child fields.
+3. **Containers (page, group, row, array) accept only \`hidden\`, \`disabled\` and
+   \`readonly\` logic.** The last two apply to every field inside. Put \`required\`
+   and \`derivation\` on child fields.
 4. **Container fields take no \`label\`.** Use a \`text\` field inside for headings.
 5. **There is no \`hideWhen\`, \`showWhen\`, or \`expressions\` shorthand.** Use
    \`logic: [{ type: 'hidden', condition: {...} }]\`.

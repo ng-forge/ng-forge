@@ -132,6 +132,7 @@ export * from './lib/utils/dynamic-value/resolve-dynamic-value';
 export * from './lib/utils/grid-classes/grid-classes';
 export * from './lib/utils/initialization-tracker/initialization-tracker';
 export * from './lib/utils/interpolate-params';
+export * from './lib/utils/is-field-tree-locked';
 export * from './lib/utils/object-utils';
 export * from './lib/utils/resource-composition/with-previous-value';
 export * from './lib/utils/warning-tracker';

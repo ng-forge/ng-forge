@@ -124,7 +124,7 @@ Returns SPECIFIC error messages with:
 Example errors you'll see:
 - "Hidden field missing REQUIRED value property"
 - "options MUST be at FIELD level, NOT inside props"
-- "containers only support 'hidden' logic type"`,
+- "containers only support 'hidden', 'disabled' and 'readonly' logic types"`,
     {
       config: z
         .union([z.string(), z.object({}).passthrough()])

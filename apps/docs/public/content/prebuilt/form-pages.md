@@ -240,7 +240,7 @@ Pages support the `logic` property to conditionally skip a page (hide it from th
 }
 ```
 
-When a page is hidden, it is excluded from the multi-step navigation; users skip directly past it. Only `'hidden'` is supported as a logic type on containers.
+When a page is hidden, it is excluded from the multi-step navigation; users skip directly past it. Pages also accept `disabled` and `readonly`, which apply to every field on the page. Navigation buttons are not affected, so the user can still move on.
 
 For all available condition types and operators, see [Conditional Logic](/dynamic-behavior/conditional-logic).
 

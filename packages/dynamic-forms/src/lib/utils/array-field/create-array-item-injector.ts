@@ -7,6 +7,7 @@ import { ARRAY_CONTEXT, FIELD_SIGNAL_CONTEXT, GROUP_CONTEXT } from '@ng-forge/dy
 import { FieldTypeDefinition } from '@ng-forge/dynamic-forms/internal';
 import { mapFieldToInputs } from '../field-mapper/field-mapper';
 import { isEqual } from '@ng-forge/dynamic-forms/internal';
+import { isFieldTreeLocked } from '@ng-forge/dynamic-forms/internal';
 
 /** Options for creating an array item injector. */
 export interface CreateArrayItemInjectorOptions<TModel extends Record<string, unknown>> {
@@ -107,6 +108,7 @@ function createItemInjector<TModel extends Record<string, unknown>>(options: Cre
       return parentFieldSignalContext.value();
     },
     field: arrayField,
+    locked: computed(() => isFieldTreeLocked((parentFieldSignalContext.form as Record<string, unknown>)[arrayField.key])),
   };
 
   // Cache for the primitive wrapper object — avoids creating a new { [primitiveFieldKey]: raw }

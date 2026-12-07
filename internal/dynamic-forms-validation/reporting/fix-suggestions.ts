@@ -14,7 +14,7 @@ export const FIX_SUGGESTIONS: Record<string, string> = {
   options: 'Move `options` from `props: { options: [...] }` to field level: `{ key, type, options: [...] }`',
   label: 'Remove `label` from this container field (page/group/row/array). Use a `text` field inside for headings.',
   logic:
-    "Containers (group, row, array) only support 'hidden' logic type (same as pages). For other logic types (disabled, required, readonly, derivation), apply them to child fields instead.",
+    "Containers (page, group, row, array) support only 'hidden', 'disabled' and 'readonly' logic. For other logic types (required, derivation), apply them to child fields instead.",
   minValue: 'Use `minValue` at field level for sliders, not `min` in props.',
   maxValue: 'Use `maxValue` at field level for sliders, not `max` in props.',
   step: 'Use `step` at field level for sliders, not in props.',

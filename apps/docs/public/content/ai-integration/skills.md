@@ -101,7 +101,7 @@ One case to know about before relying on this as a gate: if files match but none
 
 For configs written in TypeScript, `as const satisfies FormConfig` plus a typecheck catches a large share of mistakes before any of this runs. Use both.
 
-The CLI exists for what the compiler cannot see: structural rules such as containers accepting only `hidden` logic, hidden fields requiring a `value`, and configs that are not TypeScript at all.
+The CLI exists for what the compiler cannot see: structural rules such as containers rejecting `required` logic, hidden fields requiring a `value`, and configs that are not TypeScript at all.
 
 What it does not currently catch is a property nobody declared. The schemas pass unknown keys through, so an invented field option, or a validator whose value is the wrong type, is reported as valid. That matters most for AI-generated configs, where inventing a plausible-looking property is a common failure. Treat a clean run as "the structure is right", not as "every key here exists".
 
