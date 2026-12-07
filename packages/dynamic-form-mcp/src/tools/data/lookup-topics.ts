@@ -550,7 +550,7 @@ interface SimplifiedArrayField {
   value?: readonly unknown[];         // Initial values
   addButton?: ArrayButtonConfig | false;    // Add button config (default: { label: 'Add' })
   removeButton?: ArrayButtonConfig | false; // Remove button config (default: { label: 'Remove' })
-  logic?: ContainerLogicConfig[];     // Only 'hidden' type supported
+  logic?: ContainerLogicConfig[];     // 'hidden', 'disabled' or 'readonly'
   // label is NOT supported
   // fields is NOT supported (mutually exclusive with template)
 }
@@ -614,7 +614,7 @@ The simplified API is normalized into the full API at runtime:
       key: 'page1',
       type: 'page',
       // ⚠️ NO LABEL! NO TITLE!
-      // Pages support logic (hidden only) for conditional pages
+      // Pages support hidden, disabled and readonly logic
       fields: [
         { key: 'name', type: 'input', label: 'Name' },
         { key: 'next1', type: 'next', label: 'Next' }  // Nav INSIDE page
@@ -1697,16 +1697,16 @@ A resolver may return static text, an \`Observable\`, or a \`Signal\`, and those
   // ========== PATTERNS & RULES ==========
   'logic-matrix': {
     brief: `**Containers:** page/group/row/array support \`hidden\`, \`disabled\` and \`readonly\` logic. \`disabled\`/\`readonly\` apply to every field inside. For other logic types, apply to children.
-**Page:** hidden only | **Value fields:** all logic types incl. derivation + targetProperty | **Buttons:** hidden, disabled`,
+**Value fields:** all logic types incl. derivation + targetProperty | **Buttons:** hidden, disabled`,
 
     full: `# Logic Support Matrix
 
 | Field Type     | hidden | disabled | required | readonly | derivation | derivation+targetProperty |
 |----------------|--------|----------|----------|----------|------------|--------------------|
-| page           |   Y    |    N     |    N     |    N     |     N      |         N          |
-| group          |   Y    |    N     |    N     |    N     |     N      |         N          |
-| row            |   Y    |    N     |    N     |    N     |     N      |         N          |
-| array          |   Y    |    N     |    N     |    N     |     N      |         N          |
+| page           |   Y    |    Y     |    N     |    Y     |     N      |         N          |
+| group          |   Y    |    Y     |    N     |    Y     |     N      |         N          |
+| row            |   Y    |    Y     |    N     |    Y     |     N      |         N          |
+| array          |   Y    |    Y     |    N     |    Y     |     N      |         N          |
 | input          |   Y    |    Y     |    Y     |    Y     |     Y      |         Y          |
 | select         |   Y    |    Y     |    Y     |    Y     |     Y      |         Y          |
 | checkbox       |   Y    |    Y     |    Y     |    Y     |     Y      |         Y          |
@@ -1723,7 +1723,6 @@ A resolver may return static text, an \`Observable\`, or a \`Signal\`, and those
 
 **Key takeaways:**
 - Containers (page, group, row, array) support \`hidden\` logic for conditional visibility, and \`disabled\`/\`readonly\` (static or logic) for every field inside them, including an array's add/remove buttons. For other logic types, apply to child fields instead.
-- Page only supports \`hidden\` logic (for conditional pages)
 - Hidden fields have NO logic support at all
 - Value fields (input, select, etc.) support ALL logic types including \`derivation\` with \`targetProperty\`
 - \`derivation\` with \`targetProperty\` sets component input properties (e.g., \`minDate\`, \`options\`), NOT the field's form value
@@ -1782,21 +1781,21 @@ provideDynamicForm({
   containers: {
     brief: `| Container | Label? | Logic? | Value | Notes |
 |-----------|--------|--------|-------|-------|
-| page | NO | hidden only | flattened | Nav buttons INSIDE |
-| group | NO | hidden only | nested under its key | Creates nested object |
-| array | NO | hidden only | nested under its key | Two APIs: \`template\`+\`value\` (simplified) or \`fields\` (full) |
-| row | NO | hidden only | flattened | Layout only |
-| container | NO | hidden only | flattened | Layout + REQUIRED \`wrappers\` chain |`,
+| page | NO | hidden, disabled, readonly | flattened | Nav buttons INSIDE |
+| group | NO | hidden, disabled, readonly | nested under its key | Creates nested object |
+| array | NO | hidden, disabled, readonly | nested under its key | Two APIs: \`template\`+\`value\` (simplified) or \`fields\` (full) |
+| row | NO | hidden, disabled, readonly | flattened | Layout only |
+| container | NO | hidden, disabled, readonly | flattened | Layout + REQUIRED \`wrappers\` chain |`,
 
     full: `# Container Rules
 
 | Container | Label? | Logic? | Value Handling | Allowed Children | Notes |
 |-----------|--------|--------|----------------|------------------|-------|
-| page | NO | YES (hidden only) | flattened | rows, groups, arrays, containers, hidden, leaf fields, buttons (NOT pages) | Nav buttons go INSIDE |
-| group | NO | YES (hidden only) | nested under its key | rows, arrays, containers, hidden, leaf fields, buttons (NOT pages, groups) | Creates nested object |
-| array | NO | YES (hidden only) | nested under its key | rows, groups, containers, hidden, leaf fields, buttons (NOT pages, arrays) | Two APIs: \`template\`+\`value\` (simplified) or \`fields\` (full) |
-| row | NO | YES (hidden only) | flattened | groups, arrays, containers, leaf fields, buttons (NOT pages, nested rows, hidden) | Layout only |
-| container | NO | YES (hidden only) | flattened | rows, groups, arrays, nested containers, hidden, leaf fields, buttons (NOT pages) | \`wrappers\` is REQUIRED (use [] for none) |
+| page | NO | YES (hidden, disabled, readonly) | flattened | rows, groups, arrays, containers, hidden, leaf fields, buttons (NOT pages) | Nav buttons go INSIDE |
+| group | NO | YES (hidden, disabled, readonly) | nested under its key | rows, arrays, containers, hidden, leaf fields, buttons (NOT pages, groups) | Creates nested object |
+| array | NO | YES (hidden, disabled, readonly) | nested under its key | rows, groups, containers, hidden, leaf fields, buttons (NOT pages, arrays) | Two APIs: \`template\`+\`value\` (simplified) or \`fields\` (full) |
+| row | NO | YES (hidden, disabled, readonly) | flattened | groups, arrays, containers, leaf fields, buttons (NOT pages, nested rows, hidden) | Layout only |
+| container | NO | YES (hidden, disabled, readonly) | flattened | rows, groups, arrays, nested containers, hidden, leaf fields, buttons (NOT pages) | \`wrappers\` is REQUIRED (use [] for none) |
 
 **Value handling decides which container you want.** \`page\`, \`row\` and \`container\` flatten: their children land directly in the parent value, and the container key never appears in the submitted data. \`group\` and \`array\` nest their children under their own key.
 
@@ -1813,8 +1812,8 @@ That difference is not cosmetic, so these are not interchangeable:
 Only \`group\` and \`array\` own a schema path, so only they take container-level \`validators\`, \`required\` and \`validationMessages\`. Reach for \`container\` when you want chrome around fields without changing the data shape, and for \`group\` when you want the nesting or the cross-field validation.
 
 **CRITICAL:**
-- All containers (page, group, row, array, container) support only the \`hidden\` logic type for conditional visibility.
-- For other logic types (disabled, required, readonly, derivation), apply them to child fields instead.
+- All containers (page, group, row, array, container) support only the \`hidden\`, \`disabled\` and \`readonly\` logic types. \`disabled\` and \`readonly\` apply to every field inside.
+- For other logic types (required, derivation), apply them to child fields instead.
 - Pages cannot be nested - ALL top-level fields must be pages if using multi-page mode.
 - Rows reject nested rows and hidden fields; put hidden fields at page or form level.`,
   },
@@ -2020,7 +2019,7 @@ const formConfig = {
   pitfalls: {
     brief: `1. Hidden field missing \`value\` - REQUIRED!
 2. Hidden field with label/logic/validators - FORBIDDEN!
-3. Container (group/row/array) only supports 'hidden' logic - other types go on children!
+3. Container (group/row/array) only supports 'hidden', 'disabled' and 'readonly' logic - other types go on children!
 4. options/minValue/maxValue in props - must be at FIELD level!
 5. Generic button without \`event\` - use submit/next/previous!
 6. Array: \`fields\` and \`template\` are mutually exclusive - use one or the other!`,
