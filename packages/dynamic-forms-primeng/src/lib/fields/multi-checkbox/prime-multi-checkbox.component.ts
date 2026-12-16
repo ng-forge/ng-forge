@@ -18,10 +18,16 @@ import { AsyncPipe } from '@angular/common';
     @let checked = checkedValuesMap();
     @let isInvalid = ngf.errorsToDisplay().length > 0;
     @if (ngf.label(); as label) {
-      <div class="checkbox-group-label">{{ label | dynamicText | async }}</div>
+      <div class="checkbox-group-label" [id]="ngf.key() + '-label'">{{ label | dynamicText | async }}</div>
     }
 
-    <div class="checkbox-group" [class]="props()?.styleClass" [attr.aria-describedby]="ngf.ariaDescribedBy()">
+    <div
+      class="checkbox-group"
+      role="group"
+      [class]="props()?.styleClass"
+      [attr.aria-labelledby]="ngf.label() ? ngf.key() + '-label' : null"
+      [attr.aria-describedby]="ngf.ariaDescribedBy()"
+    >
       @for (option of options(); track option.value) {
         <div class="checkbox-option">
           <p-checkbox
