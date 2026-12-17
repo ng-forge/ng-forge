@@ -7,11 +7,11 @@ const options = [
   { value: 'b', label: 'B' },
 ];
 
-async function render(label?: string): Promise<HTMLElement> {
+async function render(label?: string, opts = options): Promise<HTMLElement> {
   const { fixture } = createNgForgeFieldFixture<unknown, unknown>(PrimeMultiCheckboxFieldComponent, {
     key: 'choices',
     value: [],
-    inputs: { options, label },
+    inputs: { options: opts, label },
     providers: [provideTestValidationMessages({})],
   });
   fixture.detectChanges();
@@ -36,5 +36,16 @@ describe('PrimeMultiCheckboxFieldComponent accessible name', () => {
 
     expect(group).not.toBeNull();
     expect(group?.hasAttribute('aria-labelledby')).toBe(false);
+  });
+
+  it('keeps the group label id distinct from an option whose value is "label"', async () => {
+    const host = await render('Pick some', [{ value: 'label', label: 'Label option' }]);
+    const labelId = host.querySelector('[role="group"]')?.getAttribute('aria-labelledby');
+    const input = host.querySelector('input[type="checkbox"]') as HTMLInputElement;
+    const optionLabel = host.querySelector('label[for]') as HTMLLabelElement;
+
+    expect(host.querySelectorAll(`[id="${labelId}"]`)).toHaveLength(1);
+    expect(labelId).not.toBe(input.id);
+    expect(host.querySelector(`[id="${optionLabel.htmlFor}"]`)).toBe(input);
   });
 });
