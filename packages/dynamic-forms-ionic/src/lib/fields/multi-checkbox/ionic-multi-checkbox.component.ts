@@ -15,12 +15,13 @@ import { AsyncPipe } from '@angular/common';
     @let f = ngf.field();
     @let checked = checkedValuesMap();
     @if (ngf.label(); as label) {
-      <div class="checkbox-group-label">{{ label | dynamicText | async }}</div>
+      <div class="checkbox-group-label" [id]="ngf.key() + '-label'">{{ label | dynamicText | async }}</div>
     }
 
     <div
       class="checkbox-group"
       role="group"
+      [attr.aria-labelledby]="ngf.label() ? ngf.key() + '-label' : null"
       [attr.aria-invalid]="ngf.ariaInvalid()"
       [attr.aria-required]="ngf.ariaRequired()"
       [attr.aria-describedby]="ngf.ariaDescribedBy()"
